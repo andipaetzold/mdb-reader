@@ -1,28 +1,25 @@
-import { addArray, multiplyArray, toArray } from "../array.js";
 import type { Column } from "../column.js";
-import { buildValue } from "./util.js";
-
-const MAX_PRECISION = 40;
 
 /**
+ * The value is stored as a sign byte followed by a 128-bit unsigned integer. The integer consists of four little-endian
+ * 32-bit words, with the most significant word first.
+ *
  * @see https://github.com/mdbtools/mdbtools/blob/c3df30837ec2439d18c5515906072dc3306c0795/src/libmdb/money.c#L77-L100
  */
 export function readNumeric(buffer: Buffer, column: Pick<Column, "scale" | "precision">): string {
-    let product: ReadonlyArray<number> = toArray(0, MAX_PRECISION);
-    let multiplier: ReadonlyArray<number> = toArray(1, MAX_PRECISION);
-
-    const bytes = buffer.slice(1, 17);
-    for (let i = 0; i < bytes.length; ++i) {
-        const byte = bytes[12 - 4 * Math.floor(i / 4) + (i % 4)]!;
-        product = addArray(product, multiplyArray(multiplier, toArray(byte, MAX_PRECISION)));
-        multiplier = multiplyArray(multiplier, toArray(256, MAX_PRECISION));
+    let value = 0n;
+    for (let offset = 1; offset < 17; offset += 4) {
+        value = (value << 32n) | BigInt(buffer.readUInt32LE(offset));
     }
 
-    const negative = !!(buffer[0]! & 0x80);
-    return buildValue(
-        product,
-        // Scale is always set for numeric columns
-        column.scale!,
-        negative
-    );
+    const sign = buffer[0]! & 0x80 ? "-" : "";
+
+    // Scale is always set for numeric columns
+    const scale = column.scale!;
+    if (scale === 0) {
+        return `${sign}${value}`;
+    }
+
+    const digits = value.toString().padStart(scale + 1, "0");
+    return `${sign}${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
 }

@@ -439,6 +439,18 @@ describe("Numeric", () => {
                 28,
                 "-0.1234567890123456789012345678",
             ],
+            [
+                [0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
+                38,
+                0,
+                "340282366920938463463374607431768211455",
+            ],
+            [
+                [0x80, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
+                38,
+                28,
+                "-34028236692.0938463463374607431768211455",
+            ],
         ])("reads numeric value %s: precision=%d, scale=%d", (buffer, precision, scale, expectedResult) => {
             const result = readNumeric(Buffer.from(buffer), { scale, precision });
             expect(result).toBe(expectedResult);
