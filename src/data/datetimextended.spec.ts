@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readDateTimeExtended } from "./datetimextended.js";
+import { read as readDateTimeExtended } from "./datetimextended.js";
 
 describe("DateTimeExtended", () => {
     it.each([

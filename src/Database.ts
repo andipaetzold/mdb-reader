@@ -1,6 +1,6 @@
 import { type CodecHandler, createCodecHandler } from "./codec-handler/index.js";
 import { decryptRC4 } from "./crypto/index.js";
-import { readDateTime } from "./data/datetime.js";
+import { read as readDateTime } from "./data/datetime.js";
 import type { Environment } from "./environment/types.js";
 import { getJetFormat, type JetFormat } from "./JetFormat/index.js";
 import { PageType, assertPageType } from "./PageType.js";

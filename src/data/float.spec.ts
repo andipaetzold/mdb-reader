@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFloat } from "./float.js";
+import { read as readFloat } from "./float.js";
 
 describe("Float", () => {
     it("can read float", () => {
