@@ -18,7 +18,7 @@ export class Database {
     #codecHandler: CodecHandler;
     #databaseDefinitionPage: Buffer;
 
-    constructor(environment: Environment, buffer: Buffer, password: string) {
+    constructor(environment: Environment, buffer: Buffer, password: string | undefined) {
         this.#buffer = buffer;
         this.#environment = environment;
 

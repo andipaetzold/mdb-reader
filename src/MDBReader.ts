@@ -21,7 +21,7 @@ export default class MDBReader {
 
         assertPageType(this.#buffer, PageType.DatabaseDefinitionPage);
 
-        this.#database = new Database(environment, this.#buffer, password ?? "");
+        this.#database = new Database(environment, this.#buffer, password);
 
         const mSysObjectsTable = getMSysObjectsTable(this.#database).getData<{
             Id: number;
