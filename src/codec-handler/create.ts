@@ -9,7 +9,7 @@ import type { CodecHandler } from "./types.js";
 export function createCodecHandler(
     environment: Environment,
     databaseDefinitionPage: Buffer,
-    password: string,
+    password: string | undefined,
 ): CodecHandler {
     const format = getJetFormat(databaseDefinitionPage);
     switch (format.codecType) {

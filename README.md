@@ -82,6 +82,8 @@ For browser use, pass a `Buffer` from the [`buffer`](https://www.npmjs.com/packa
 
 ### MDBReader
 
+Agile-encrypted databases require the `password` option. Pass `{ password: "" }` explicitly to try an empty password.
+
 ```typescript
 class MDBReader {
     /**

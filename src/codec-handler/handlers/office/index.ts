@@ -17,7 +17,7 @@ const KEY_SIZE = 4;
 export function createOfficeCodecHandler(
     environment: Environment,
     databaseDefinitionPage: Buffer,
-    password: string,
+    password: string | undefined,
 ): CodecHandler {
     const encodingKey = databaseDefinitionPage.slice(KEY_OFFSET, KEY_OFFSET + KEY_SIZE);
 
@@ -25,7 +25,7 @@ export function createOfficeCodecHandler(
         return createIdentityHandler();
     }
 
-    const passwordBuffer = Buffer.from(password.substring(0, MAX_PASSWORD_LENGTH), "utf16le");
+    const passwordBuffer = Buffer.from((password ?? "").substring(0, MAX_PASSWORD_LENGTH), "utf16le");
 
     const infoLength = databaseDefinitionPage.readUInt16LE(CRYPT_STRUCTURE_OFFSET);
     const encryptionProviderBuffer = databaseDefinitionPage.slice(
@@ -37,7 +37,10 @@ export function createOfficeCodecHandler(
 
     switch (version) {
         case "4.4":
-            // Agile Encryption: 4.4
+            // Agile encryption. An omitted password skips key derivation.
+            if (password == null) {
+                throw new Error("Wrong password");
+            }
             return createAgileCodecHandler(environment, encodingKey, encryptionProviderBuffer, passwordBuffer);
 
         case "4.3":
