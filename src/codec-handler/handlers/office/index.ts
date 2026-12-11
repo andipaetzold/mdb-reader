@@ -38,7 +38,7 @@ export function createOfficeCodecHandler(
     switch (version) {
         case "4.4":
             // Agile encryption. An omitted password skips key derivation.
-            if (password === undefined || password === null) {
+            if (password === undefined) {
                 throw new Error("Wrong password");
             }
             return createAgileCodecHandler(environment, encodingKey, encryptionProviderBuffer, passwordBuffer);
