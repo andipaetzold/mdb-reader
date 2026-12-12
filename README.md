@@ -178,6 +178,7 @@ class Table {
      * @param columns Columns to be returned. Defaults to all columns.
      * @param rowOffset Index of the first row to be returned. 0-based. Defaults to 0.
      * @param rowLimit Maximum number of rows to be returned. Defaults to Infinity.
+     * @param ignoreCorruptValues If true, corrupt or truncated Memo and OLE values fall back to an empty string or an empty buffer instead of throwing. Defaults to false, so corrupt values raise an error.
      */
     getData<TRow extends {
         [column in TColumn]: Value;
@@ -186,6 +187,7 @@ class Table {
         columns?: ReadonlyArray<TColumn>;
         rowOffset?: number;
         rowLimit?: number;
+        ignoreCorruptValues?: boolean;
     }): TRow[];
 }
 ```

@@ -30,4 +30,15 @@ describe.each(readers)("OLE ($platform)", ({ MDBReader }) => {
         expect(() => new MDBReader(buffer).getTable("Table1").getData())
             .toThrow("Cyclic OLE long-value chain at page-row 34816");
     });
+
+    it("falls back to an empty buffer for cyclic OLE data when ignoreCorruptValues is true", () => {
+        const rowOffset = buffer.readUInt16LE(136 * 4096 + 14);
+        buffer.writeUInt32LE(136 * 256, 136 * 4096 + rowOffset);
+
+        const data = new MDBReader(buffer).getTable("Table1").getData({ ignoreCorruptValues: true });
+        expect(data).toHaveLength(11);
+        const payload = data.find((entry) => entry["ID"] === 2)?.["ole_data"];
+        expect(Buffer.isBuffer(payload)).toBe(true);
+        expect(payload).toHaveLength(0);
+    });
 });

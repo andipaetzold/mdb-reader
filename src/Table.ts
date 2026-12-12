@@ -217,6 +217,7 @@ export class Table {
      * @param columns Columns to be returned. Defaults to all columns.
      * @param rowOffset Index of the first row to be returned. 0-based. Defaults to 0.
      * @param rowLimit Maximum number of rows to be returned. Defaults to Infinity.
+     * @param ignoreCorruptValues If true, corrupt or truncated Memo and OLE values fall back to an empty string or an empty buffer instead of throwing. Defaults to false, so corrupt values raise an error.
      */
     getData<TRow extends { [column in TColumn]: Value }, TColumn extends string = string>(
         options:
@@ -224,6 +225,7 @@ export class Table {
                   columns?: ReadonlyArray<string> | undefined;
                   rowOffset?: number | undefined;
                   rowLimit?: number | undefined;
+                  ignoreCorruptValues?: boolean | undefined;
               }
             | undefined = {},
     ): TRow[] {
@@ -252,7 +254,12 @@ export class Table {
             }
 
             const recordOffsetsToLoad = recordOffsets.slice(rowsToSkip, rowsToSkip + rowsToRead);
-            const recordsOnPage = this.#getDataFromPage(pageBuffer, recordOffsetsToLoad, columns);
+            const recordsOnPage = this.#getDataFromPage(
+                pageBuffer,
+                recordOffsetsToLoad,
+                columns,
+                options?.ignoreCorruptValues ?? false,
+            );
 
             data.push(...recordsOnPage);
 
@@ -303,6 +310,7 @@ export class Table {
         pageBuffer: Buffer,
         recordOffsets: RecordOffset[],
         columns: ReadonlyArray<ColumnDefinition>,
+        ignoreCorruptValues: boolean,
     ): { [column: string]: Value }[] {
         const lastColumnIndex = Math.max(...columns.map((c) => c.index), 0);
         const data: { [column: string]: Value }[] = [];
@@ -392,7 +400,16 @@ export class Table {
                 if (column.type === ColumnTypes.Boolean) {
                     value = value === undefined;
                 } else if (value !== null) {
-                    value = readFieldValue(pageBuffer.slice(start, start + size), column, this.#database);
+                    const fieldBuffer = pageBuffer.slice(start, start + size);
+                    if (ignoreCorruptValues && isLongValueColumn(column.type)) {
+                        try {
+                            value = readFieldValue(fieldBuffer, column, this.#database);
+                        } catch {
+                            value = column.type === ColumnTypes.Memo ? "" : Buffer.alloc(0);
+                        }
+                    } else {
+                        value = readFieldValue(fieldBuffer, column, this.#database);
+                    }
                 }
 
                 recordValues[column.name] = value as Value;
@@ -406,3 +423,7 @@ export class Table {
 }
 
 type RecordOffset = [start: number, end: number];
+
+function isLongValueColumn(type: ColumnDefinition["type"]): boolean {
+    return type === ColumnTypes.Memo || type === ColumnTypes.OLE;
+}
