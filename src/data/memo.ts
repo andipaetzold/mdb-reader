@@ -9,7 +9,7 @@ const TYPE_OTHER_PAGES = 0x00;
 /**
  * @see https://github.com/brianb/mdbtools/blob/d6f5745d949f37db969d5f424e69b54f0da60b9b/src/libmdb/data.c#L690-L776
  */
-export function readMemo(buffer: Buffer, _col: Column, database: Database): string {
+export function read(buffer: Buffer, _col: Column, database: Database): string {
     const memoLength = buffer.readUIntLE(0, 3);
 
     const type = buffer.readUInt8(3);
@@ -59,4 +59,8 @@ export function readMemo(buffer: Buffer, _col: Column, database: Database): stri
         default:
             throw new Error(`Unknown memo type ${type}`);
     }
+}
+
+export function getFallbackValue(): string {
+    return "";
 }

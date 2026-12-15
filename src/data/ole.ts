@@ -11,7 +11,7 @@ const TYPES = {
  * @see https://github.com/brianb/mdbtools/blob/d6f5745d949f37db969d5f424e69b54f0da60b9b/src/libmdb/data.c#L626-L688
  * @see https://github.com/spannm/jackcess/blob/4c433a4ae4969ff5658556806a35ccb13cc35313/src/main/java/io/github/spannm/jackcess/impl/LongValueColumnImpl.java#L130-L209
  */
-export function readOLE(buffer: Buffer, _col: Column, database: Database): Buffer {
+export function read(buffer: Buffer, _col: Column, database: Database): Buffer {
     const length = buffer.readUIntLE(0, 3);
     const type = buffer.readUInt8(3);
 
@@ -66,4 +66,8 @@ export function readOLE(buffer: Buffer, _col: Column, database: Database): Buffe
             throw new Error(`Unknown OLE type ${type}`);
         }
     }
+}
+
+export function getFallbackValue(): Buffer {
+    return Buffer.alloc(0);
 }

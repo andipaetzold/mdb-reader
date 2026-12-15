@@ -13,6 +13,16 @@ describe.each(readers)("LongText ($platform)", ({ MDBReader }) => {
         expect(() => table.getData()).toThrow("Invalid Memo long-value row: no payload");
     });
 
+    it("falls back to an empty value for a pointer-only cycle when ignoreCorruptValues is true", () => {
+        const buffer = readFileSync(resolve("test/data/V2016/longtext.accdb"));
+        const page = 91 * 4096;
+        buffer.writeUInt16LE(4092, page + 14);
+        buffer.writeUInt32LE(91 << 8, page + 4092);
+        const table = new MDBReader(buffer).getTable("Table1");
+        const data = table.getData({ ignoreCorruptValues: true });
+        expect(data).toEqual([{ ID: 1, LongText: "" }]);
+    });
+
     it("multiple pages", () => {
         const path = resolve("test/data/V2016/longtext.accdb");
         const buffer = readFileSync(path);

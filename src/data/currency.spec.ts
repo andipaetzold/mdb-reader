@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readCurrency } from "./currency.js";
+import { read as readCurrency } from "./currency.js";
 
 describe("readCurrency", () => {
     const cases: ReadonlyArray<readonly [bigint, string]> = [

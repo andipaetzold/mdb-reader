@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readInteger } from "./integer.js";
+import { read as readInteger } from "./integer.js";
 
 describe("Integer", () => {
     it("can read integer", () => {

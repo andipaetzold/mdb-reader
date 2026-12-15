@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readLong } from "./long.js";
+import { read as readLong } from "./long.js";
 
 describe("Long", () => {
     it("reads a 4-byte signed integer (little-endian)", () => {

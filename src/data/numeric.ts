@@ -6,7 +6,7 @@ import type { Column } from "../column.js";
  *
  * @see https://github.com/mdbtools/mdbtools/blob/c3df30837ec2439d18c5515906072dc3306c0795/src/libmdb/money.c#L77-L100
  */
-export function readNumeric(buffer: Buffer, column: Pick<Column, "scale" | "precision">): string {
+export function read(buffer: Buffer, column: Pick<Column, "scale" | "precision">): string {
     let value = 0n;
     for (let offset = 1; offset < 17; offset += 4) {
         value = (value << 32n) | BigInt(buffer.readUInt32LE(offset));
@@ -22,4 +22,8 @@ export function readNumeric(buffer: Buffer, column: Pick<Column, "scale" | "prec
 
     const digits = value.toString().padStart(scale + 1, "0");
     return `${sign}${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
+}
+
+export function getFallbackValue(): string {
+    return "0";
 }
