@@ -196,6 +196,43 @@ describe.each(readers)("Table ($platform)", ({ MDBReader }) => {
                 expect(withInsertedColTable.getData()).toEqual([{ col1: true, col2: true, col3: false }]);
             });
         });
+
+        describe("V2000/test.mdb", () => {
+            it("falls back to zero for a corrupt fixed column when ignoreCorruptValues is true", () => {
+                const testPath = resolve("test/data/V2000/test.mdb");
+                const buffer = readFileSync(testPath);
+                // Corrupt the fixedIndex of the numeric column E (long): for the first row,
+                // the slice of column E ends outside the page, while the second row stays valid.
+                buffer.writeUInt16LE(72, 24 * 4096 + 208);
+                const reader = new MDBReader(buffer);
+                const table = reader.getTable("Table1");
+
+                expect(() => table.getData()).toThrow(RangeError);
+
+                const rows = table.getData({ ignoreCorruptValues: true });
+                expect(rows[0]!["A"]).toBe("abcdefg");
+                expect(rows[0]!["B"]).toBe("hijklmnop");
+                expect(rows[0]!["C"]).toBe(2);
+                expect(rows[0]!["D"]).toBe(222);
+                expect(rows[0]!["E"]).toBe(0);
+                expect(rows[0]!["F"]).toBe(444.555);
+                expect((rows[0]!["G"] as Date).getTime()).toBe(148953600000);
+                expect(rows[0]!["H"]).toBe("3.5000");
+                expect(rows[0]!["I"]).toBe(true);
+
+                expect(rows[1]).toEqual({
+                    A: "a",
+                    B: "b",
+                    C: 0,
+                    D: 0,
+                    E: 0,
+                    F: 0,
+                    G: new Date(376963200000),
+                    H: "0.0000",
+                    I: false,
+                });
+            });
+        });
     });
 });
 

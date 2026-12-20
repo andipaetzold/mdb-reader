@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readByte } from "./byte.js";
+import { read as readByte } from "./byte.js";
 
 describe("Byte", () => {
     it("can read byte", () => {

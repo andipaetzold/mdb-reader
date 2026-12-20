@@ -3,7 +3,7 @@
  *
  * @see https://github.com/mdbtools/mdbtools/blob/c3df30837ec2439d18c5515906072dc3306c0795/src/libmdb/data.c#L958-L972
  */
-export function readRepID(buffer: Buffer): string {
+export function read(buffer: Buffer): string {
     return (
         buffer.slice(0, 4).swap32().toString("hex") + // swap for little-endian
         "-" +
@@ -15,4 +15,8 @@ export function readRepID(buffer: Buffer): string {
         "-" +
         buffer.slice(10, 16).toString("hex") // big-endian
     );
+}
+
+export function getFallbackValue(): string {
+    return "";
 }

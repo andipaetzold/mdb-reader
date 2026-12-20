@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { Column } from "../column.js";
 import type { Database } from "../Database.js";
-import { readOLE } from "./ole.js";
-import { readMemo } from "./memo.js";
+import { read as readOLE } from "./ole.js";
+import { read as readMemo } from "./memo.js";
 
 function header(length: number, pointer = 256): Buffer {
     const buffer = Buffer.alloc(12);

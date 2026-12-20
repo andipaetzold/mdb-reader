@@ -6,7 +6,7 @@ const MAX_PRECISION = 20;
 /**
  * @see https://github.com/mdbtools/mdbtools/blob/c3df30837ec2439d18c5515906072dc3306c0795/src/libmdb/money.c#L33-L75
  */
-export function readCurrency(buffer: Buffer): string {
+export function read(buffer: Buffer): string {
     const bytesCount = 8;
     const scale = 4;
 
@@ -35,4 +35,8 @@ export function readCurrency(buffer: Buffer): string {
     }
 
     return buildValue(product, scale, negative);
+}
+
+export function getFallbackValue(): string {
+    return "0.0000";
 }

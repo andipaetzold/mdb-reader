@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readRepID } from "./repid.js";
+import { read as readRepID } from "./repid.js";
 
 describe("RepID", () => {
     // hexbuffer from v1.0.6 results, expectedResult from Access UI

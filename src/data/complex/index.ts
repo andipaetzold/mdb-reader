@@ -30,7 +30,7 @@ const ATTACHMENT_TYPE_COLUMN_NAMES: ReadonlySet<string> = new Set([
  * Reads a Complex (attachment) column: resolves the complex value FK to the flat table,
  * collects matching rows, and decodes each attachment's FileData.
  */
-export function readComplex(buffer: Buffer, column: ColumnDefinition, database: Database): Attachment[] {
+export function read(buffer: Buffer, column: ColumnDefinition, database: Database): Attachment[] {
     try {
         const complexTypeId = column.complex?.typeId;
         const tableDefinitionPage = column.complex?.tableDefinitionPage;
@@ -88,4 +88,8 @@ export function readComplex(buffer: Buffer, column: ColumnDefinition, database: 
     } catch (error) {
         throw new Error("Failed to read complex column", { cause: error });
     }
+}
+
+export function getFallbackValue(): Attachment[] {
+    return [];
 }

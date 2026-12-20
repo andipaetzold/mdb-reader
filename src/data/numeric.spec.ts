@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readNumeric } from "./numeric.js";
+import { read as readNumeric } from "./numeric.js";
 
 // http://jabakobob.net/mdbviewer/mdbtools/samples.html
 // https://sourceforge.net/p/mdbtools/mailman/mdbtools-dev/thread/loom.20110408T215525-601%40post.gmane.org/#msg27332696

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readDateTime } from "./datetime.js";
+import { read as readDateTime } from "./datetime.js";
 
 describe("DateTime", () => {
     it("without milliseconds", () => {

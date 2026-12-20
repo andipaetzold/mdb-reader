@@ -5,7 +5,7 @@ const SECONDS_LENGTH = 12;
 const NANOS_START = SECONDS_START + SECONDS_LENGTH;
 const NANOS_LENGTH = 7;
 
-export function readDateTimeExtended(buffer: Buffer): string {
+export function read(buffer: Buffer): string {
     const days = parseBigInt(buffer.slice(DAYS_START, DAYS_START + DAYS_LENGTH));
     const seconds = parseBigInt(buffer.slice(SECONDS_START, SECONDS_START + SECONDS_LENGTH));
     const nanos = parseBigInt(buffer.slice(NANOS_START, NANOS_START + NANOS_LENGTH)) * 100n;
@@ -35,4 +35,8 @@ function format(days: bigint, seconds: bigint, nanos: bigint) {
     result += `.${nanos.toString().padStart(9, "0")}`;
 
     return result;
+}
+
+export function getFallbackValue(): string {
+    return "";
 }
