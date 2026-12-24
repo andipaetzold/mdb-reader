@@ -57,8 +57,8 @@
         "@tsconfig/strictest": "2.0.9",
         "@types/node": "22.20.5",
         "@types/pako": "2.0.4",
-        "oxlint": "1.98.0",
-        "rimraf": "6.1.5",
+        "oxlint": "1.99.0",
+        "rimraf": "6.1.6",
         "typescript": "7.1.2",
         "vite": "6.4.6",
         "vitest": "5.1.2"
