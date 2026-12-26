@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/andipaetzold/mdb-reader/compare/v4.0.0...v4.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **table:** assemble definition pages in linear time ([#474](https://github.com/andipaetzold/mdb-reader/issues/474)) ([eae7df0](https://github.com/andipaetzold/mdb-reader/commit/eae7df0791ca442c30ffd602c2cbacceff16aa50))
+
 ## [4.0.0](https://github.com/andipaetzold/mdb-reader/compare/v3.2.2...v4.0.0) (2026-12-20)
 
 
