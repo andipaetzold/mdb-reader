@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, beforeAll } from "vitest";
+import { describe, it, expect, beforeEach, beforeAll, vi } from "vitest";
 import { resolve } from "path";
 import { readFileSync } from "fs";
 import { readers } from "./readers.js";
@@ -233,6 +233,59 @@ describe.each(readers)("Table ($platform)", ({ MDBReader }) => {
                 });
             });
         });
+    });
+});
+
+describe("table definition assembly", () => {
+    it.each([
+        [1, false],
+        [256, false],
+        [256, true],
+    ])("copies a linear number of bytes for %i pages (loop: %s)", (pageCount, loop) => {
+        const database = new Database(environment, readFileSync(resolve("test/data/V2000/test.mdb")), "");
+        const pageSize = database.format.pageSize;
+        const pages = Array.from({ length: pageCount }, (_, index) => {
+            const page = Buffer.alloc(pageSize);
+            page[0] = 0x02;
+            page.writeUInt32LE(index + 1 < pageCount ? index + 2 : loop ? 1 : 0, 4);
+            return page;
+        });
+        pages[0]!.writeUInt32LE(123, database.format.tableDefinitionPage.rowCountOffset);
+        let reads = 0;
+        database.getPage = (page) => {
+            if (++reads > pageCount) {
+                throw new Error("Test table-definition read budget exceeded");
+            }
+            return pages[page - 1]!;
+        };
+        const usageMap = Buffer.alloc(5);
+        database.findPageRow = () => usageMap;
+
+        const concat = Buffer.concat;
+        let copiedBytes = 0;
+        const concatSpy = vi.spyOn(Buffer, "concat").mockImplementation((buffers, totalLength) => {
+            copiedBytes += totalLength ?? buffers.reduce((sum, buffer) => sum + buffer.length, 0);
+            return concat(buffers, totalLength);
+        });
+        let table: TableDefinition | undefined;
+        let error: unknown;
+        try {
+            table = new TableDefinition("Synthetic", database, 1);
+        } catch (caught) {
+            error = caught;
+        } finally {
+            concatSpy.mockRestore();
+        }
+
+        if (loop) {
+            expect(error).toEqual(new Error('Cyclic table definition for table "Synthetic": repeated page 1'));
+        } else {
+            expect(error).toBeUndefined();
+            expect(table!.rowCount).toBe(123);
+            expect(table!.columnCount).toBe(0);
+        }
+        expect(reads).toBe(pageCount);
+        expect(copiedBytes).toBeLessThanOrEqual(pageCount === 1 ? 0 : pageCount * pageSize);
     });
 });
 
