@@ -43,7 +43,7 @@ export class Table {
 
         // Concat all table definition pages
         let nextDefinitionPage = this.#firstDefinitionPage;
-        let buffer: Buffer | undefined;
+        const definitionPages: Buffer[] = [];
         const visitedDefinitionPages = new Set<number>();
         while (nextDefinitionPage > 0) {
             if (visitedDefinitionPages.has(nextDefinitionPage)) {
@@ -53,18 +53,16 @@ export class Table {
             const curBuffer = this.#database.getPage(nextDefinitionPage);
             assertPageType(curBuffer, PageType.TableDefinition);
 
-            if (!buffer) {
-                buffer = curBuffer;
-            } else {
-                buffer = Buffer.concat([buffer, curBuffer.slice(8)]);
-            }
+            definitionPages.push(definitionPages.length === 0 ? curBuffer : curBuffer.slice(8));
 
             nextDefinitionPage = curBuffer.readUInt32LE(4);
         }
-        if (!buffer) {
+        const firstDefinitionPageBuffer = definitionPages[0];
+        if (!firstDefinitionPageBuffer) {
             throw new Error("Could not find table definition page");
         }
-        this.#definitionBuffer = buffer;
+        this.#definitionBuffer =
+            definitionPages.length === 1 ? firstDefinitionPageBuffer : Buffer.concat(definitionPages);
 
         // Read row, column, and index counts
         this.#rowCount = this.#definitionBuffer.readUInt32LE(this.#database.format.tableDefinitionPage.rowCountOffset);
